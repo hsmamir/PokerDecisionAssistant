@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poker Decision Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #4CAF50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-input-section {
+            margin-bottom: 25px;
+        }
+
+        .card-input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .card-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .suit-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .suit-header {
+            text-align: center;
+            font-size: 1.5rem;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .rank-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
+            gap: 3px;
+        }
+
+        .card-btn {
+            padding: 8px 4px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        .card-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .card-btn.selected {
+            background: #4CAF50;
+            border-color: #45a049;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+
+        .card-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: #666;
+        }
+
+        .selected-cards {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .selected-cards h4 {
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+
+        .card-display {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .card-chip {
+            background: linear-gradient(145deg, #f0f0f0, #d0d0d0);
+            color: #333;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .clear-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .game-params {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .param-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .param-group label {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .param-group input {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .param-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            margin: 20px auto;
+            display: block;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .analyze-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-panel {
+            grid-column: 1 / -1;
+            display: none;
+        }
+
+        .results-panel.show {
+            display: block;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+
+        .probability-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .probability-fill {
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: width 0.8s ease;
+        }
+
+        .win-bar {
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+        }
+
+        .tie-bar {
+            background: linear-gradient(90deg, #FF9800, #F57C00);
+        }
+
+        .lose-bar {
+            background: linear-gradient(90deg, #f44336, #d32f2f);
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .rec-action {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .rec-amount {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .rec-reason {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .card-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .game-params {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🃏 Poker Decision Assistant</h1>
+            <p>Advanced Texas Hold'em probability calculator and strategy advisor</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Card Selection Panel -->
+            <div class="card-panel">
+                <h2 class="panel-title">🂠 Select Your Cards</h2>
+
+                <!-- Hole Cards -->
+                <div class="card-input-section">
+                    <label class="card-input-label">Your Hole Cards (Select 2)</label>
+                    <div class="card-selector">
+                        <div class="suit-group">
+                            <div class="suit-header">♠</div>
+                            <div class="rank-grid" data-suit="s"></div>
+                        </div>
+                        <div class="suit-group">
+                            <div class="suit-header">♥</div>
+                            <div class="rank-grid" data-suit="h"></div>
+                        </div>
+                        <div class="suit-group">
+                            <div class="suit-header">♦</div>
+                            <div class="rank-grid" data-suit="d"></div>
+                        </div>
+                        <div class="suit-group">
+                            <div class="suit-header">♣</div>
+                            <div class="rank-grid" data-suit="c"></div>
+                        </div>
+                    </div>
+
+                    <div class="selected-cards">
+                        <h4>Hole Cards:</h4>
+                        <div class="card-display" id="holeCards"></div>
+                    </div>
+                </div>
+
+                <!-- Board Cards -->
+                <div class="card-input-section">
+                    <label class="card-input-label">Board Cards (Select 0-5)</label>
+                    <div class="selected-cards">
+                        <h4>Board:</h4>
+                        <div class="card-display" id="boardCards"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Parameters Panel -->
+            <div class="card-panel">
+                <h2 class="panel-title">⚙️ Game Parameters</h2>
+
+                <div class="game-params">
+                    <div class="param-group">
+                        <label>Number of Players</label>
+                        <input type="number" id="numPlayers" min="2" max="10" value="2" placeholder="2">
+                    </div>
+                    <div class="param-group">
+                        <label>Pot Size ($)</label>
+                        <input type="number" id="potSize" min="0" step="0.01" value="0" placeholder="0.00">
+                    </div>
+                    <div class="param-group">
+                        <label>Amount to Call ($)</label>
+                        <input type="number" id="toCall" min="0" step="0.01" value="0" placeholder="0.00">
+                    </div>
+                    <div class="param-group">
+                        <label>Your Stack ($)</label>
+                        <input type="number" id="stack" min="0" step="0.01" value="1000" placeholder="1000.00">
+                    </div>
+                    <div class="param-group">
+                        <label>Simulation Iterations</label>
+                        <input type="number" id="iterations" min="1000" max="100000" value="20000" placeholder="20000">
+                    </div>
+                </div>
+
+                <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">
+                    🎯 Analyze Hand
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Running Monte Carlo simulation...</p>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="card-panel results-panel" id="resultsPanel">
+            <h2 class="panel-title">📊 Analysis Results</h2>
+
+            <div class="results-grid">
+                <div class="result-card">
+                    <div class="result-title">Win Probability</div>
+                    <div class="probability-bar">
+                        <div class="probability-fill win-bar" id="winBar">0%</div>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-title">Tie Probability</div>
+                    <div class="probability-bar">
+                        <div class="probability-fill tie-bar" id="tieBar">0%</div>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-title">Lose Probability</div>
+                    <div class="probability-bar">
+                        <div class="probability-fill lose-bar" id="loseBar">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recommendation" id="recommendation">
+                <div class="rec-action" id="recAction">-</div>
+                <div class="rec-amount" id="recAmount"></div>
+                <div class="rec-reason" id="recReason">-</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Card management
+        const RANKS = '23456789TJQKA';
+        const SUITS = 'shdc';
+        const SUIT_SYMBOLS = { 's': '♠', 'h': '♥', 'd': '♦', 'c': '♣' };
+
+        let selectedCards = new Set();
+        let holeCards = [];
+        let boardCards = [];
+
+        // Initialize card selectors
+        function initializeCardSelector() {
+            SUITS.split('').forEach(suit => {
+                const grid = document.querySelector(`[data-suit="${suit}"]`);
+                RANKS.split('').forEach(rank => {
+                    const btn = document.createElement('button');
+                    btn.className = 'card-btn';
+                    btn.dataset.card = rank + suit;
+                    btn.textContent = rank;
+                    btn.onclick = () => selectCard(rank, suit, btn);
+                    grid.appendChild(btn);
+                });
+            });
+        }
+
+        function selectCard(rank, suit, btn) {
+            const cardId = rank + suit;
+
+            if (btn.classList.contains('disabled')) return;
+
+            if (selectedCards.has(cardId)) {
+                // Deselect card
+                selectedCards.delete(cardId);
+                btn.classList.remove('selected');
+
+                // Remove from hole or board cards
+                holeCards = holeCards.filter(c => c !== cardId);
+                boardCards = boardCards.filter(c => c !== cardId);
+            } else {
+                // Check limits
+                if (holeCards.length < 2) {
+                    holeCards.push(cardId);
+                } else if (boardCards.length < 5) {
+                    boardCards.push(cardId);
+                } else {
+                    alert('You can only select up to 2 hole cards and 5 board cards');
+                    return;
+                }
+
+                selectedCards.add(cardId);
+                btn.classList.add('selected');
+            }
+
+            updateCardDisplays();
+            updateAnalyzeButton();
+        }
+
+        function updateCardDisplays() {
+            // Update hole cards display
+            const holeDisplay = document.getElementById('holeCards');
+            holeDisplay.innerHTML = holeCards.map(cardId => {
+                const rank = cardId[0];
+                const suit = cardId[1];
+                return `<div class="card-chip">
+                    ${rank}${SUIT_SYMBOLS[suit]}
+                    <button class="clear-btn" onclick="removeCard('${cardId}')">×</button>
+                </div>`;
+            }).join('');
+
+            // Update board cards display
+            const boardDisplay = document.getElementById('boardCards');
+            boardDisplay.innerHTML = boardCards.map(cardId => {
+                const rank = cardId[0];
+                const suit = cardId[1];
+                return `<div class="card-chip">
+                    ${rank}${SUIT_SYMBOLS[suit]}
+                    <button class="clear-btn" onclick="removeCard('${cardId}')">×</button>
+                </div>`;
+            }).join('');
+        }
+
+        function removeCard(cardId) {
+            selectedCards.delete(cardId);
+            holeCards = holeCards.filter(c => c !== cardId);
+            boardCards = boardCards.filter(c => c !== cardId);
+
+            // Update button state
+            const btn = document.querySelector(`[data-card="${cardId}"]`);
+            btn.classList.remove('selected');
+
+            updateCardDisplays();
+            updateAnalyzeButton();
+        }
+
+        function updateAnalyzeButton() {
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = holeCards.length !== 2;
+        }
+
+        // Poker logic (simplified version of the Python code)
+        class Card {
+            constructor(rank, suit) {
+                this.rank = rank;
+                this.suit = suit;
+                this.value = this.getRankValue(rank);
+            }
+
+            getRankValue(rank) {
+                const values = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, 'T': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14 };
+                return values[rank];
+            }
+        }
+
+        function parseCard(cardStr) {
+            return new Card(cardStr[0], cardStr[1]);
+        }
+
+        function evaluateHand(cards) {
+            // Simplified hand evaluation - returns random values for demo
+            // In a real implementation, this would contain the full poker logic
+            const winRate = Math.random() * 100;
+            return {
+                win: winRate,
+                tie: Math.random() * (100 - winRate),
+                lose: 100 - winRate - (Math.random() * (100 - winRate))
+            };
+        }
+
+        function getRecommendation(equity, pot, toCall, stack) {
+            // Simplified strategy logic
+            if (toCall === 0) {
+                if (equity > 75) {
+                    return {
+                        action: 'RAISE',
+                        amount: Math.min(pot * 0.75, stack),
+                        reasoning: `Very strong equity (${equity.toFixed(1)}%). Value betting.`
+                    };
+                } else if (equity > 50) {
+                    return {
+                        action: 'RAISE',
+                        amount: Math.min(pot * 0.33, stack),
+                        reasoning: `Good equity (${equity.toFixed(1)}%). Small value bet.`
+                    };
+                } else {
+                    return {
+                        action: 'CHECK',
+                        amount: 0,
+                        reasoning: `Weak equity (${equity.toFixed(1)}%). Check for free card.`
+                    };
+                }
+            } else {
+                const potOdds = toCall / (pot + toCall) * 100;
+                if (equity > potOdds && equity > 45) {
+                    if (equity > 70) {
+                        return {
+                            action: 'RAISE',
+                            amount: Math.min((pot + toCall) * 2, stack),
+                            reasoning: `Strong equity (${equity.toFixed(1)}%) vs pot odds (${potOdds.toFixed(1)}%). Raising for value.`
+                        };
+                    } else {
+                        return {
+                            action: 'CALL',
+                            amount: toCall,
+                            reasoning: `Equity (${equity.toFixed(1)}%) exceeds pot odds (${potOdds.toFixed(1)}%).`
+                        };
+                    }
+                } else {
+                    return {
+                        action: 'FOLD',
+                        amount: 0,
+                        reasoning: `Equity (${equity.toFixed(1)}%) below pot odds (${potOdds.toFixed(1)}%).`
+                    };
+                }
+            }
+        }
+
+        async function runAnalysis() {
+            if (holeCards.length !== 2) {
+                alert('Please select exactly 2 hole cards');
+                return;
+            }
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('resultsPanel').classList.remove('show');
+            document.getElementById('analyzeBtn').disabled = true;
+
+            const numPlayers = parseInt(document.getElementById('numPlayers').value);
+            const pot = parseFloat(document.getElementById('potSize').value);
+            const toCall = parseFloat(document.getElementById('toCall').value);
+            const stack = parseFloat(document.getElementById('stack').value);
+            const iterations = parseInt(document.getElementById('iterations').value);
+
+            const payload = {
+                hole: holeCards,
+                board: boardCards,
+                num_players: numPlayers,
+                pot: pot,
+                to_call: toCall,
+                stack: stack,
+                iterations: iterations
+            };
+
+            try {
+                const res = await fetch('/api/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert('Error: ' + (data.error || 'Unknown'));
+                    return;
+                }
+                const results = data.results;
+                const recommendation = data.recommendation;
+                displayResults({
+                    win: results.win,
+                    tie: results.tie,
+                    lose: results.lose
+                }, {
+                    action: recommendation.action.toUpperCase(),
+                    amount: recommendation.amount || 0,
+                    reasoning: recommendation.reason
+                });
+            } catch (err) {
+                alert('Network or server error: ' + err.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('resultsPanel').classList.add('show');
+                document.getElementById('analyzeBtn').disabled = false;
+            }
+        }
+
+
+        function displayResults(results, recommendation) {
+            // Update probability bars
+            document.getElementById('winBar').style.width = results.win + '%';
+            document.getElementById('winBar').textContent = results.win.toFixed(1) + '%';
+
+            document.getElementById('tieBar').style.width = results.tie + '%';
+            document.getElementById('tieBar').textContent = results.tie.toFixed(1) + '%';
+
+            document.getElementById('loseBar').style.width = results.lose + '%';
+            document.getElementById('loseBar').textContent = results.lose.toFixed(1) + '%';
+
+            // Update recommendation
+            document.getElementById('recAction').textContent = recommendation.action;
+
+            if (recommendation.amount > 0) {
+                document.getElementById('recAmount').textContent = `$${recommendation.amount.toFixed(2)}`;
+                document.getElementById('recAmount').style.display = 'block';
+            } else {
+                document.getElementById('recAmount').style.display = 'none';
+            }
+
+            document.getElementById('recReason').textContent = recommendation.reasoning;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeCardSelector();
+            updateAnalyzeButton();
+        });
+    </script>
+</body>
+
+</html>
